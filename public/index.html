@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wold Comunicaciones — Soporte Técnico</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Wold Comunicaciones</div>
+        <nav>
+            <button id="btn-ingresos" class="active">Ingresos</button>
+            <button id="btn-registros">Registros</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="vista-ingresos" class="vista-form">
+            <h2>Registro de Equipo & Servicio Técnico</h2>
+
+            <form id="formulario-completo" class="form-ticket">
+                <div class="contenido-unificado">
+                    <div class="formularios-grid">
+
+                        <!-- ===== DATOS DEL CLIENTE ===== -->
+                        <div class="form-section">
+                            <p class="section-title">Datos del Cliente</p>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="idClientes">C.C Cliente *</label>
+                                    <input type="number" id="idClientes" placeholder="Ej: 107244953">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Clientenombre">Nombre del Cliente *</label>
+                                    <input type="text" id="Clientenombre" placeholder="Nombre completo">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Correo">Correo Electrónico *</label>
+                                    <input type="text" id="Correo" placeholder="Correo@gmail.com">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="NumeroTelefono">Número de Teléfono</label>
+                                    <input type="text" id="NumeroTelefono" placeholder="Opcional">
+                                </div>
+                                <div class="form-group">
+                                    <label for="FECHA">Fecha</label>
+                                    <input type="datetime-local" id="FECHA">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== SERVICIO TÉCNICO ===== -->
+                        <div class="form-section">
+                            <p class="section-title">Servicio Técnico</p>
+
+                            <!-- ===== SELECTOR DE TIPO DE DISPOSITIVO ===== -->
+                            <div class="device-type-selector">
+                                <button type="button" class="btn-device active" data-tipo="celular">📱 Celular</button>
+                                <button type="button" class="btn-device" data-tipo="computador">💻 Computador</button>
+                                <button type="button" class="btn-device" data-tipo="otro">🔌 Otro</button>
+                            </div>
+
+                            <!-- ===== AGREGAR NUEVA MARCA/MODELO ===== -->
+                            <div class="agregar-marca-section">
+                                <button type="button" id="btn-toggle-agregar" class="btn-toggle-agregar">+ Agregar Marca/Modelo</button>
+                                <div id="form-agregar-marca" class="form-agregar-marca oculto">
+                                    <p class="warning-text">⚠ Escribe correctamente la marca y modelo. Se guardarán tal cual en la base de datos.</p>
+                                    <div class="agregar-grid">
+                                        <input type="text" id="nuevaMarca" placeholder="Nueva marca (Ej: Motorola)">
+                                        <input type="text" id="nuevoModelo" placeholder="Nuevo modelo (Ej: Moto G84)">
+                                        <button type="button" id="btn-agregar-marca" class="btn-agregar-marca">Agregar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+
+
+                                <div class="form-group">
+                                    <label for="selectMarca">Marca *</label>
+                                    <select id="selectMarca">
+                                        <option value="">Selecciona marca...</option>
+                                    </select>
+                                    <span class="error-texto">Debes seleccionar una marca</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="IdBase">Modelo *</label>
+                                    <select id="IdBase" disabled>
+                                        <option value="">Selecciona un modelo...</option>
+                                    </select>
+                                    <span class="error-texto">Debes seleccionar un modelo</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Diagnostico">Diagnóstico *</label>
+                                    <input type="text" id="Diagnostico" placeholder="Problema reportado">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Reparacion">Reparación *</label>
+                                    <input type="text" id="Reparacion" placeholder="Trabajo a realizar">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Precio">Precio *</label>
+                                    <input type="number" id="Precio" placeholder="Costo en números">
+                                    <span class="error-texto">Este campo no puede estar vacío</span>
+                                </div>
+                            </div>
+
+                            <!-- ===== CHECKBOXES simplificados ===== -->
+                            <div class="estado-section">
+                                <p class="estado-titulo">Estado del Teléfono</p>
+                                <div class="checkboxes-grid">
+                                    <label class="check-item">
+                                        <input type="checkbox" id="chkSIM" name="estado" value="con_sim">
+                                        <span>SIM</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" id="chkBandeja" name="estado" value="con_bandeja">
+                                        <span>Bandeja SIM</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" id="chkEstuche" name="estado" value="con_estuche">
+                                        <span>Estuche / Funda</span>
+                                    </label>
+                                    <label class="check-item">
+                                        <input type="checkbox" id="chkCargador" name="estado" value="con_cargador">
+                                        <span>Cargador</span>
+                                    </label>
+                                </div>
+                                <div class="form-group estado-general-group">
+                                    <label for="EstadoGeneral">Estado general del teléfono</label>
+                                    <input type="text" id="EstadoGeneral" placeholder="Descripción adicional del estado">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== BLOQUEO ===== -->
+                    <div class="patron-seccion">
+                        <p class="patron-titulo">Bloqueo del Equipo</p>
+
+                        <div class="bloqueo-selector">
+                            <button type="button" class="btn-bloqueo active" data-metodo="patron">Patrón</button>
+                            <button type="button" class="btn-bloqueo" data-metodo="pin">PIN</button>
+                            <button type="button" class="btn-bloqueo" data-metodo="password">Contraseña</button>
+                        </div>
+
+                        <div id="cont-patron" class="bloqueo-vista">
+                            <div id="patron-contenedor">
+                                <svg id="lineas-patron"></svg>
+                                <div class="punto" data-numero="1">1</div>
+                                <div class="punto" data-numero="2">2</div>
+                                <div class="punto" data-numero="3">3</div>
+                                <div class="punto" data-numero="4">4</div>
+                                <div class="punto" data-numero="5">5</div>
+                                <div class="punto" data-numero="6">6</div>
+                                <div class="punto" data-numero="7">7</div>
+                                <div class="punto" data-numero="8">8</div>
+                                <div class="punto" data-numero="9">9</div>
+                            </div>
+                            <p class="patron-resultado">Patrón: <span id="resultado-patron">Ninguno</span></p>
+                            <button type="button" id="btn-limpiar" class="btn-limpiar">Limpiar Patrón</button>
+                        </div>
+
+                        <div id="cont-pin" class="bloqueo-vista oculto">
+                            <input type="number" id="inputPin" placeholder="Ej: 1234 (4-6 dígitos)" maxlength="6">
+                        </div>
+
+                        <div id="cont-password" class="bloqueo-vista oculto">
+                            <input type="text" id="inputPassword" placeholder="Contraseña del equipo">
+                        </div>
+
+                        <input type="hidden" id="PatronBloqueo" name="PatronBloqueo">
+                        <input type="hidden" id="TipoBloqueo" name="TipoBloqueo">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-guardar">Guardar Registro Completo</button>
+                <button type="button" id="btn-imprimir" class="btn-imprimir">🖨 Imprimir Ticket</button>
+            </form>
+        </section>
+
+        <section id="vista-registros" class="oculto">
+            <h2>Registros Actuales</h2>
+
+            <!-- ===== BARRA DE BÚSQUEDA ===== -->
+            <div class="search-bar">
+                <input type="text" id="input-busqueda" placeholder="🔎 Buscar por orden, nombre, C.C, teléfono, marca o modelo...">
+            </div>
+
+            <!-- ===== FILTROS ===== -->
+            <div class="filtros-grid">
+                <div class="filtro-group">
+                    <label for="filtro-marca">Marca</label>
+                    <select id="filtro-marca">
+                        <option value="">Todas</option>
+                    </select>
+                </div>
+                <div class="filtro-group">
+                    <label for="filtro-fecha">Fecha</label>
+                    <input type="date" id="filtro-fecha">
+                </div>
+                <div class="filtro-group">
+                    <label for="filtro-diagnostico">Diagnóstico</label>
+                    <select id="filtro-diagnostico">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+                <div class="filtro-group">
+                    <label for="filtro-reparacion">Reparación</label>
+                    <select id="filtro-reparacion">
+                        <option value="">Todas</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-limpiar-filtros" class="btn-limpiar-filtros">✕ Limpiar Filtros</button>
+            </div>
+
+            <div id="contenedor-tabla">
+                <p>Aquí aparecerán los datos de la base de datos más adelante...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== CONTENEDOR DEL TICKET (80mm) — oculto en pantalla, visible al imprimir ===== -->
+    <div id="ticket-impresion" class="oculto-pantalla">
+        <div class="ticket-header">
+            <h3>WOLD COMUNICACIONES</h3>
+            <p>Servicio Técnico Especializado</p>
+            <p>--------------------------------</p>
+        </div>
+        <div class="ticket-body">
+            <p><strong>Cliente:</strong> <span id="tk-cliente"></span></p>
+            <p><strong>C.C:</strong> <span id="tk-cedula"></span></p>
+            <p><strong>Teléfono:</strong> <span id="tk-telefono"></span></p>
+            <p><strong>Fecha:</strong> <span id="tk-fecha"></span></p>
+            <p>--------------------------------</p>
+            <p><strong>Marca / Modelo:</strong></p>
+            <p id="tk-marca-modelo"></p>
+            <p>--------------------------------</p>
+            <p><strong>Diagnóstico:</strong></p>
+            <p id="tk-diagnostico"></p>
+            <p><strong>Reparación:</strong></p>
+            <p id="tk-reparacion"></p>
+            <p>--------------------------------</p>
+            <p><strong>Estado:</strong> <span id="tk-estado"></span></p>
+        </div>
+        <div class="ticket-footer">
+            <h4>TOTAL: $<span id="tk-precio"></span></h4>
+            <p>--------------------------------</p>
+            <p style="text-align: center; font-size: 10px;">Garantía de 30 días por reparación.</p>
+            <p style="text-align: center; font-size: 10px;">¡Gracias por su confianza!</p>
+        </div>
+    </div>
+
+    <!-- ===== MODAL FICHA TÉCNICA ===== -->
+    <div id="modal-overlay" class="modal-overlay oculto">
+        <div id="modal-ficha" class="modal-ficha">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge" id="ficha-order-id">#00000</span>
+                    <span class="order-date" id="ficha-fecha">--</span>
+                </div>
+                <button id="btn-cerrar-ficha" class="btn-cerrar-ficha" title="Cerrar (Esc)">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-col">
+                    <div class="ficha-card">
+                        <p class="ficha-card-title">📋 Datos del Cliente</p>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Nombre</span>
+                            <span class="ficha-value" id="ficha-cliente">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">C.C</span>
+                            <span class="ficha-value" id="ficha-cedula">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Teléfono</span>
+                            <span class="ficha-value" id="ficha-telefono">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Correo</span>
+                            <span class="ficha-value" id="ficha-correo">--</span>
+                        </div>
+                    </div>
+                    <div class="ficha-card">
+                        <p class="ficha-card-title">📱 Detalles del Equipo</p>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Marca / Modelo</span>
+                            <span class="ficha-value" id="ficha-marca-modelo">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Accesorios</span>
+                            <span class="ficha-value" id="ficha-accesorios">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Estado Físico</span>
+                            <span class="ficha-value" id="ficha-estado-fisico">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-col">
+                    <div class="ficha-card">
+                        <p class="ficha-card-title">🔧 Diagnóstico & Costo</p>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Problema Reportado</span>
+                            <span class="ficha-value" id="ficha-diagnostico">--</span>
+                        </div>
+                        <div class="ficha-field">
+                            <span class="ficha-label">Reparación</span>
+                            <span class="ficha-value" id="ficha-reparacion">--</span>
+                        </div>
+                        <div class="ficha-price-tag">
+                            <span class="price-label">TOTAL</span>
+                            <span class="price-value" id="ficha-precio">$0</span>
+                        </div>
+                    </div>
+                    <div class="ficha-card">
+                        <p class="ficha-card-title">🔒 Seguridad / Bloqueo</p>
+                        <div id="ficha-pattern-viewer" class="pattern-viewer">
+                            <svg id="ficha-pattern-svg" width="180" height="180" viewBox="0 0 180 180">
+                                <circle class="pattern-dot" data-num="1" cx="30"  cy="30"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="2" cx="90"  cy="30"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="3" cx="150" cy="30"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="4" cx="30"  cy="90"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="5" cx="90"  cy="90"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="6" cx="150" cy="90"  r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="7" cx="30"  cy="150" r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="8" cx="90"  cy="150" r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                                <circle class="pattern-dot" data-num="9" cx="150" cy="150" r="12" fill="transparent" stroke="#39ff14" stroke-width="2"/>
+                            </svg>
+                            <button id="btn-replay-pattern" class="btn-replay">↻ Reproducir Patrón</button>
+                        </div>
+                        <div id="ficha-passcode-display" class="passcode-display oculto">
+                            <span class="passcode-label" id="ficha-passcode-label">PIN</span>
+                            <span class="passcode-value" id="ficha-passcode-value">--</span>
+                        </div>
+                        <div id="ficha-no-lock" class="no-lock-msg oculto">
+                            <span>Sin bloqueo registrado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-imprimir-ficha" class="btn-imprimir-ficha">🖨 Imprimir Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
