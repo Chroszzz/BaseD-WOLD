@@ -28,6 +28,8 @@ const selectMarca = document.getElementById('selectMarca');
 const selectModelo = document.getElementById('IdBase');
 
 let tipoDispositivo = 'celular';
+let ultimoIdServicio = null;
+
 
 // --- SELECTOR DE TIPO DE DISPOSITIVO ---
 const botonesDevice = document.querySelectorAll('.btn-device');
@@ -137,6 +139,14 @@ function setFechaActual() {
 cargarMarcas();
 setFechaActual();
 
+// --- FORZAR MAYÚSCULAS EN TODOS LOS INPUTS DE TEXTO Y NÚMERO ---
+document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+    input.addEventListener('input', () => {
+        input.value = input.value.toUpperCase();
+    });
+});
+
+
 // --- 5. VALIDACIÓN Y ENVÍO ---
 const formularioCompleto = document.getElementById('formulario-completo');
 
@@ -194,10 +204,14 @@ formularioCompleto.addEventListener('submit', (evento) => {
         body: JSON.stringify(datosRegistro)
     })
     .then(res => res.json())
-    .then(data => {
+       .then(data => {
         alert(data.mensaje);
         if (data.mensaje.includes('éxito')) {
+            if (data.IdServicio) {
+                ultimoIdServicio = data.IdServicio;
+            }
             formularioCompleto.reset();
+
             limpiarBloqueo();
             cargarMarcas();
             selectModelo.disabled = true;
@@ -636,6 +650,11 @@ function imprimirTicket() {
 
     const estadoGeneral = document.getElementById('EstadoGeneral').value;
 
+    const ordenTexto = ultimoIdServicio
+        ? '#' + String(ultimoIdServicio).padStart(5, '0')
+        : 'Pendiente';
+
+    document.getElementById('tk-orden').textContent = ordenTexto;
     document.getElementById('tk-cliente').textContent = nombre || 'N/A';
     document.getElementById('tk-cedula').textContent = cedula || 'N/A';
     document.getElementById('tk-telefono').textContent = telefono || 'N/A';
@@ -653,8 +672,17 @@ function imprimirTicket() {
     }
     document.getElementById('tk-estado').textContent = estadoTexto || 'Sin accesorios';
 
+    // Coletilla / Desprendible
+    document.getElementById('tk-coletilla-orden').textContent = ordenTexto;
+    document.getElementById('tk-coletilla-cliente').textContent = nombre || 'N/A';
+    document.getElementById('tk-coletilla-equipo').textContent = `${marca} ${modeloTexto}`.trim() || 'N/A';
+    document.getElementById('tk-coletilla-servicio').textContent = reparacion || 'N/A';
+    document.getElementById('tk-coletilla-precio').textContent = precio || '0';
+    document.getElementById('tk-coletilla-tel').textContent = telefono || 'N/A';
+
     window.print();
 }
+
 
 document.getElementById('btn-imprimir').addEventListener('click', imprimirTicket);
 
@@ -855,7 +883,9 @@ btnImprimirFicha.addEventListener('click', () => {
     if (!fichaRegistroActual) return;
 
     const reg = fichaRegistroActual;
+    const ordenTexto = '#' + String(reg.IdServicio).padStart(5, '0');
 
+    document.getElementById('tk-orden').textContent = ordenTexto;
     document.getElementById('tk-cliente').textContent = reg.Clientenombre || 'N/A';
     document.getElementById('tk-cedula').textContent = reg.idClientes || 'N/A';
     document.getElementById('tk-telefono').textContent = reg.NumeroTelefono || 'N/A';
@@ -879,6 +909,14 @@ btnImprimirFicha.addEventListener('click', () => {
         estadoTexto += (estadoTexto !== 'Sin accesorios' ? ' | ' : '') + reg.EstadoGeneral;
     }
     document.getElementById('tk-estado').textContent = estadoTexto;
+
+    // Coletilla / Desprendible
+    document.getElementById('tk-coletilla-orden').textContent = ordenTexto;
+    document.getElementById('tk-coletilla-cliente').textContent = reg.Clientenombre || 'N/A';
+    document.getElementById('tk-coletilla-equipo').textContent = `${reg.Marca || ''} ${reg.Modelo || ''}`.trim() || 'N/A';
+    document.getElementById('tk-coletilla-servicio').textContent = reg.Reparacion || 'N/A';
+    document.getElementById('tk-coletilla-precio').textContent = reg.Precio || '0';
+    document.getElementById('tk-coletilla-tel').textContent = reg.NumeroTelefono || 'N/A';
 
     window.print();
 });

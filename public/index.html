@@ -226,36 +226,49 @@
         </section>
     </main>
 
-    <!-- ===== CONTENEDOR DEL TICKET (80mm) — oculto en pantalla, visible al imprimir ===== -->
-    <div id="ticket-impresion" class="oculto-pantalla">
-        <div class="ticket-header">
-            <h3>WOLD COMUNICACIONES</h3>
-            <p>Servicio Técnico Especializado</p>
-            <p>--------------------------------</p>
-        </div>
-        <div class="ticket-body">
-            <p><strong>Cliente:</strong> <span id="tk-cliente"></span></p>
-            <p><strong>C.C:</strong> <span id="tk-cedula"></span></p>
-            <p><strong>Teléfono:</strong> <span id="tk-telefono"></span></p>
-            <p><strong>Fecha:</strong> <span id="tk-fecha"></span></p>
-            <p>--------------------------------</p>
-            <p><strong>Marca / Modelo:</strong></p>
-            <p id="tk-marca-modelo"></p>
-            <p>--------------------------------</p>
-            <p><strong>Diagnóstico:</strong></p>
-            <p id="tk-diagnostico"></p>
-            <p><strong>Reparación:</strong></p>
-            <p id="tk-reparacion"></p>
-            <p>--------------------------------</p>
-            <p><strong>Estado:</strong> <span id="tk-estado"></span></p>
-        </div>
-        <div class="ticket-footer">
-            <h4>TOTAL: $<span id="tk-precio"></span></h4>
-            <p>--------------------------------</p>
-            <p style="text-align: center; font-size: 10px;">Garantía de 30 días por reparación.</p>
-            <p style="text-align: center; font-size: 10px;">¡Gracias por su confianza!</p>
-        </div>
+<!-- ===== CONTENEDOR DEL TICKET (80mm) — oculto en pantalla, visible al imprimir ===== -->
+<div id="ticket-impresion" class="oculto-pantalla">
+    <div class="ticket-header">
+        <h3>WOLD COMUNICACIONES</h3>
+        <p>Servicio Técnico Especializado</p>
+        <p class="tk-orden">Orden: <span id="tk-orden">N/A</span></p>
+        <p>--------------------------------</p>
     </div>
+    <div class="ticket-body">
+        <p><strong>Cliente:</strong> <span id="tk-cliente"></span></p>
+        <p><strong>C.C:</strong> <span id="tk-cedula"></span></p>
+        <p><strong>Teléfono:</strong> <span id="tk-telefono"></span></p>
+        <p><strong>Fecha:</strong> <span id="tk-fecha"></span></p>
+        <p>--------------------------------</p>
+        <p><strong>Marca / Modelo:</strong></p>
+        <p id="tk-marca-modelo"></p>
+        <p>--------------------------------</p>
+        <p><strong>Diagnóstico:</strong></p>
+        <p id="tk-diagnostico"></p>
+        <p><strong>Reparación:</strong></p>
+        <p id="tk-reparacion"></p>
+        <p>--------------------------------</p>
+        <p><strong>Estado:</strong> <span id="tk-estado"></span></p>
+    </div>
+    <div class="ticket-footer">
+        <h4>TOTAL: $<span id="tk-precio"></span></h4>
+        <p>--------------------------------</p>
+        <p style="text-align: center; font-size: 10px;">Garantía de 30 días por reparación.</p>
+        <p style="text-align: center; font-size: 10px;">¡Gracias por su confianza!</p>
+    </div>
+    <!-- Línea de corte -->
+    <div class="ticket-corte">✂ - - - - - - - - - - - - - - - - ✂</div>
+    <!-- Coletilla / Desprendible (se queda en el teléfono) -->
+    <div class="ticket-coletilla">
+        <p class="coletilla-titulo">WOLD COMUNICACIONES</p>
+        <p class="coletilla-orden">Orden: <span id="tk-coletilla-orden">N/A</span></p>
+        <p><strong>Cliente:</strong> <span id="tk-coletilla-cliente"></span></p>
+        <p><strong>Equipo:</strong> <span id="tk-coletilla-equipo"></span></p>
+        <p><strong>Servicio:</strong> <span id="tk-coletilla-servicio"></span></p>
+        <p class="coletilla-total">TOTAL: $<span id="tk-coletilla-precio"></span></p>
+        <p class="coletilla-tel">Tel: <span id="tk-coletilla-tel"></span></p>
+    </div>
+</div>
 
     <!-- ===== MODAL FICHA TÉCNICA ===== -->
     <div id="modal-overlay" class="modal-overlay oculto">
