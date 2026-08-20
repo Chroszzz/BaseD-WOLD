@@ -104,12 +104,13 @@ app.post('/guardar-registro', (req, res) => {
         }
 
         // 1. INSERT en STWOLD
-            const sqlSTWOLD = `
-            INSERT INTO STWOLD (Diagnostico, Reparacion, Precio, contrasena, IdBase, IdClientes, EstadoTelefono, EstadoGeneral, TipoDispositivo, Estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'reparar')
+        const sqlSTWOLD = `
+            INSERT INTO STWOLD (Diagnostico, Reparacion, Precio, contrasena, TipoBloqueo, IdBase, IdClientes, EstadoTelefono, EstadoGeneral, TipoDispositivo, Estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reparar')
         `;
         db.query(sqlSTWOLD, [
             Diagnostico, Reparacion, Precio, contraseñaValor,
+            TipoBloqueo || null,
             IdBase, String(idClientes),
             EstadoTelefono || null, EstadoGeneral || null,
             TipoDispositivo || 'celular'
@@ -146,7 +147,7 @@ app.post('/guardar-registro', (req, res) => {
                             res.status(500).json({ mensaje: "Error al confirmar transacción" });
                         });
                     }
-                    res.json({ mensaje: "¡Registro guardado con éxito!" });
+                    res.json({ mensaje: "¡Registro guardado con éxito!", IdServicio: IdServicio });
                 });
             });
         });
@@ -168,6 +169,7 @@ app.get('/obtener-clientes', (req, res) => {
             s.Reparacion,
             s.Precio,
             s.contrasena,
+            s.TipoBloqueo,
             s.EstadoTelefono,
             s.EstadoGeneral,
             s.TipoDispositivo,

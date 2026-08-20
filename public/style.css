@@ -904,6 +904,20 @@ select.error {
         margin-top: 5px;
     }
 
+    #tk-bloqueo-contenido {
+        text-align: center;
+    }
+
+    #tk-bloqueo-contenido svg {
+        display: block;
+        margin: 5px auto;
+    }
+
+    #tk-bloqueo-contenido p {
+        font-size: 12px;
+        margin: 3px 0;
+    }
+
     @page {
         margin: 0;
     }

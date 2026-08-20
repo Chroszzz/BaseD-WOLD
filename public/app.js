@@ -139,12 +139,16 @@ function setFechaActual() {
 cargarMarcas();
 setFechaActual();
 
-// --- FORZAR MAYÚSCULAS EN TODOS LOS INPUTS DE TEXTO Y NÚMERO ---
+// --- CAPITALIZAR PRIMERA LETRA DE CADA PALABRA (excepto correo) ---
 document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+    if (input.id === 'Correo') return;
     input.addEventListener('input', () => {
-        input.value = input.value.toUpperCase();
+        const pos = input.selectionStart;
+        input.value = input.value.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+        input.setSelectionRange(pos, pos);
     });
 });
+
 
 
 // --- 5. VALIDACIÓN Y ENVÍO ---
@@ -628,6 +632,33 @@ function limpiarBloqueo() {
 
 btnLimpiar.addEventListener('click', limpiarPatron);
 
+
+// --- GENERAR SVG DEL PATRÓN PARA EL TICKET ---
+function generarPatronTicketSVG(secuencia) {
+    const coords = {
+        '1': {x: 15, y: 15}, '2': {x: 45, y: 15}, '3': {x: 75, y: 15},
+        '4': {x: 15, y: 45}, '5': {x: 45, y: 45}, '6': {x: 75, y: 45},
+        '7': {x: 15, y: 75}, '8': {x: 45, y: 75}, '9': {x: 75, y: 75}
+    };
+    let svg = '<svg width="90" height="90" style="display:block;margin:5px auto;">';
+    for (let n = 1; n <= 9; n++) {
+        const c = coords[String(n)];
+        const isActive = secuencia.includes(String(n));
+        svg += `<circle cx="${c.x}" cy="${c.y}" r="${isActive ? 4 : 2}" fill="${isActive ? '#000' : '#ccc'}" />`;
+    }
+    for (let i = 0; i < secuencia.length - 1; i++) {
+        const c1 = coords[secuencia[i]];
+        const c2 = coords[secuencia[i + 1]];
+        if (c1 && c2) {
+            svg += `<line x1="${c1.x}" y1="${c1.y}" x2="${c2.x}" y2="${c2.y}" stroke="#000" stroke-width="1.5"/>`;
+        }
+    }
+    svg += '</svg>';
+    return svg;
+}
+
+
+
 // --- 9. IMPRIMIR TICKET (desde el formulario) ---
 function imprimirTicket() {
     const nombre      = document.getElementById('Clientenombre').value;
@@ -680,7 +711,27 @@ function imprimirTicket() {
     document.getElementById('tk-coletilla-precio').textContent = precio || '0';
     document.getElementById('tk-coletilla-tel').textContent = telefono || 'N/A';
 
+    // Bloqueo / Seguridad
+    const tipoBloqueo = document.getElementById('TipoBloqueo').value;
+    const claveBloqueo = document.getElementById('PatronBloqueo').value;
+    const contBloqueo = document.getElementById('tk-bloqueo-contenido');
+
+    if (!claveBloqueo) {
+        document.getElementById('tk-bloqueo-tipo').textContent = 'Sin bloqueo';
+        contBloqueo.innerHTML = '';
+    } else if (tipoBloqueo === 'patron') {
+        document.getElementById('tk-bloqueo-tipo').textContent = 'Patrón';
+        contBloqueo.innerHTML = generarPatronTicketSVG(claveBloqueo);
+    } else if (tipoBloqueo === 'pin') {
+        document.getElementById('tk-bloqueo-tipo').textContent = 'PIN';
+        contBloqueo.innerHTML = `<p>${claveBloqueo}</p>`;
+    } else {
+        document.getElementById('tk-bloqueo-tipo').textContent = 'Contraseña';
+        contBloqueo.innerHTML = `<p>${claveBloqueo}</p>`;
+    }
+
     window.print();
+
 }
 
 
