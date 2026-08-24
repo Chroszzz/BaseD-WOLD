@@ -41,10 +41,15 @@ botonesDevice.forEach(boton => {
         tipoDispositivo = boton.getAttribute('data-tipo');
 
         // Resetear dropdowns y recargar marcas
-        selectMarca.innerHTML = '<option value="">Selecciona marca...</option>';
-        selectModelo.innerHTML = '<option value="">Selecciona un modelo...</option>';
+        selectMarca.value = '';
+        document.getElementById('selectMarcaValue').value = '';
+        selectModelo.value = '';
+        document.getElementById('IdBaseValue').value = '';
         selectModelo.disabled = true;
+        document.getElementById('IdBaseDropdown').classList.add('oculto');
         cargarMarcas();
+
+
     });
 });
 // --- AGREGAR NUEVA MARCA/MODELO ---
@@ -87,30 +92,92 @@ btnAgregarMarca.addEventListener('click', () => {
 });
 
 
+let marcasCache = [];
+
 function cargarMarcas() {
     fetch(`/obtener-marcas?tipo=${tipoDispositivo}`)
         .then(res => res.json())
         .then(marcas => {
-            selectMarca.innerHTML = '<option value="">Selecciona marca...</option>';
-            marcas.forEach(item => {
-                const option = document.createElement('option');
-                option.value = item.Marca;
-                option.textContent = item.Marca;
-                selectMarca.appendChild(option);
-            });
+            marcasCache = marcas.map(item => item.Marca);
+            selectMarca.value = '';
+            document.getElementById('selectMarcaValue').value = '';
+            selectModelo.value = '';
+            document.getElementById('IdBaseValue').value = '';
+            selectModelo.disabled = true;
+            document.getElementById('IdBaseDropdown').classList.add('oculto');
         })
         .catch(err => console.error('Error al cargar marcas:', err));
 }
 
-// --- 3. EVENT LISTENER: cuando cambia la marca, cargar modelos ---
-selectMarca.addEventListener('change', () => {
-    const marca = selectMarca.value;
 
-    selectModelo.innerHTML = '<option value="">Selecciona un modelo...</option>';
+// --- 3. COMBOBOX DE MARCAS (buscador con filtrado en tiempo real) ---
+const marcaDropdown = document.getElementById('selectMarcaDropdown');
+
+function mostrarDropdownMarcas(filtradas) {
+    marcaDropdown.innerHTML = '';
+    if (filtradas.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'combobox-option no-results';
+        div.textContent = 'No se encontraron marcas';
+        marcaDropdown.appendChild(div);
+    } else {
+        filtradas.forEach(marca => {
+            const div = document.createElement('div');
+            div.className = 'combobox-option';
+            div.textContent = marca;
+            div.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                selectMarca.value = marca;
+                document.getElementById('selectMarcaValue').value = marca;
+                marcaDropdown.classList.add('oculto');
+                cargarModelos(marca);
+            });
+            marcaDropdown.appendChild(div);
+        });
+    }
+    marcaDropdown.classList.remove('oculto');
+}
+
+selectMarca.addEventListener('input', () => {
+    document.getElementById('selectMarcaValue').value = '';
+    const termino = selectMarca.value.toLowerCase().trim();
+
+    const exacta = marcasCache.find(m => m.toLowerCase() === termino);
+    if (exacta) {
+        selectMarca.value = exacta;
+        document.getElementById('selectMarcaValue').value = exacta;
+        marcaDropdown.classList.add('oculto');
+        cargarModelos(exacta);
+        return;
+    }
+
+    if (!termino) {
+        marcaDropdown.classList.add('oculto');
+        return;
+    }
+    mostrarDropdownMarcas(marcasCache.filter(m => m.toLowerCase().includes(termino)));
+});
+
+selectMarca.addEventListener('focus', () => {
+    if (marcasCache.length > 0) mostrarDropdownMarcas(marcasCache);
+});
+
+selectMarca.addEventListener('blur', () => {
+    setTimeout(() => marcaDropdown.classList.add('oculto'), 150);
+});
+
+// --- COMBOBOX DE MODELOS (buscador con filtrado en tiempo real) ---
+let modelosCache = [];
+const modeloDropdown = document.getElementById('IdBaseDropdown');
+
+function cargarModelos(marca) {
     selectModelo.value = '';
+    document.getElementById('IdBaseValue').value = '';
+    modeloDropdown.classList.add('oculto');
 
     if (!marca) {
         selectModelo.disabled = true;
+        modelosCache = [];
         return;
     }
 
@@ -119,14 +186,60 @@ selectMarca.addEventListener('change', () => {
     fetch(`/obtener-modelos?marca=${encodeURIComponent(marca)}&tipo=${tipoDispositivo}`)
         .then(res => res.json())
         .then(modelos => {
-            modelos.forEach(item => {
-                const option = document.createElement('option');
-                option.value = item.IdBase;
-                option.textContent = item.Modelo;
-                selectModelo.appendChild(option);
-            });
+            modelosCache = modelos;
         })
         .catch(err => console.error('Error al cargar modelos:', err));
+}
+
+function mostrarDropdownModelos(filtrados) {
+    modeloDropdown.innerHTML = '';
+    if (filtrados.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'combobox-option no-results';
+        div.textContent = 'No se encontraron modelos';
+        modeloDropdown.appendChild(div);
+    } else {
+        filtrados.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'combobox-option';
+            div.textContent = item.Modelo;
+            div.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                selectModelo.value = item.Modelo;
+                document.getElementById('IdBaseValue').value = item.IdBase;
+                modeloDropdown.classList.add('oculto');
+            });
+            modeloDropdown.appendChild(div);
+        });
+    }
+    modeloDropdown.classList.remove('oculto');
+}
+
+selectModelo.addEventListener('input', () => {
+    document.getElementById('IdBaseValue').value = '';
+    const termino = selectModelo.value.toLowerCase().trim();
+
+    const exacto = modelosCache.find(m => m.Modelo.toLowerCase() === termino);
+    if (exacto) {
+        selectModelo.value = exacto.Modelo;
+        document.getElementById('IdBaseValue').value = exacto.IdBase;
+        modeloDropdown.classList.add('oculto');
+        return;
+    }
+
+    if (!termino) {
+        modeloDropdown.classList.add('oculto');
+        return;
+    }
+    mostrarDropdownModelos(modelosCache.filter(m => m.Modelo.toLowerCase().includes(termino)));
+});
+
+selectModelo.addEventListener('focus', () => {
+    if (modelosCache.length > 0 && !selectModelo.disabled) mostrarDropdownModelos(modelosCache);
+});
+
+selectModelo.addEventListener('blur', () => {
+    setTimeout(() => modeloDropdown.classList.add('oculto'), 150);
 });
 
 // --- 4. AUTO-LLENAR FECHA ---
@@ -141,6 +254,7 @@ setFechaActual();
 
 // --- CAPITALIZAR PRIMERA LETRA DE CADA PALABRA (excepto correo) ---
 document.querySelectorAll('input[type="text"], input[type="number"]').forEach(input => {
+    if (input.classList.contains('combobox-input')) return;
     if (input.id === 'Correo') return;
     input.addEventListener('input', () => {
         const pos = input.selectionStart;
@@ -191,7 +305,7 @@ formularioCompleto.addEventListener('submit', (evento) => {
         Correo:          document.getElementById('Correo').value,
         NumeroTelefono:  document.getElementById('NumeroTelefono').value,
         FECHA:           document.getElementById('FECHA').value,
-        IdBase:          document.getElementById('IdBase').value,
+        IdBase:          document.getElementById('IdBaseValue').value,
         Diagnostico:     document.getElementById('Diagnostico').value,
         Reparacion:      document.getElementById('Reparacion').value,
         Precio:          document.getElementById('Precio').value,
@@ -219,8 +333,11 @@ formularioCompleto.addEventListener('submit', (evento) => {
             limpiarBloqueo();
             cargarMarcas();
             selectModelo.disabled = true;
-            selectModelo.innerHTML = '<option value="">Selecciona un modelo...</option>';
+            selectModelo.value = '';
+            document.getElementById('IdBaseValue').value = '';
+            document.getElementById('IdBaseDropdown').classList.add('oculto');
             setFechaActual();
+
         }
     })
     .catch(err => {
@@ -382,7 +499,10 @@ function renderizarTabla() {
 
         htmlTabla += `
             <tr class="estado-${estadoClase}">
-                <td><button class="btn-ver-ficha" onclick="abrirFicha(${index})">Ver Ficha</button></td>
+                <td>
+                    <button class="btn-ver-ficha" onclick="abrirFicha(${index})">Ver Ficha</button>
+                    <button class="btn-editar-ficha" onclick="abrirEditar(${index})">Editar</button>
+                </td>
                 <td>#${String(reg.IdServicio).padStart(5, '0')}</td>
                 <td>${reg.idClientes}</td>
                 <td>${reg.Clientenombre}</td>
@@ -666,9 +786,7 @@ function imprimirTicket() {
     const telefono    = document.getElementById('NumeroTelefono').value;
     const fecha       = document.getElementById('FECHA').value;
     const marca       = document.getElementById('selectMarca').value;
-    const modeloTexto = document.getElementById('IdBase').selectedOptions[0]
-                        ? document.getElementById('IdBase').selectedOptions[0].textContent
-                        : '';
+    const modeloTexto = document.getElementById('IdBase').value || '';
     const diagnostico = document.getElementById('Diagnostico').value;
     const reparacion  = document.getElementById('Reparacion').value;
     const precio      = document.getElementById('Precio').value;
@@ -970,4 +1088,296 @@ btnImprimirFicha.addEventListener('click', () => {
     document.getElementById('tk-coletilla-tel').textContent = reg.NumeroTelefono || 'N/A';
 
     window.print();
+});
+
+// ===========================================================
+// 11. MODAL EDITAR REGISTRO
+// ===========================================================
+const modalEditarOverlay   = document.getElementById('modal-editar-overlay');
+const btnCerrarEditar      = document.getElementById('btn-cerrar-editar');
+const btnGuardarEditar     = document.getElementById('btn-guardar-editar');
+const btnEliminarRegistro  = document.getElementById('btn-eliminar-registro');
+const editarMarcaDropdown  = document.getElementById('editar-selectMarcaDropdown');
+const editarSelectMarca    = document.getElementById('editar-selectMarca');
+const editarSelectModelo   = document.getElementById('editar-IdBase');
+
+let editarRegistroActual = null;
+let editarMarcasCache = [];
+
+// --- Combobox de marca en edición ---
+function mostrarDropdownMarcasEditar(filtradas) {
+    editarMarcaDropdown.innerHTML = '';
+    if (filtradas.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'combobox-option no-results';
+        div.textContent = 'No se encontraron marcas';
+        editarMarcaDropdown.appendChild(div);
+    } else {
+        filtradas.forEach(marca => {
+            const div = document.createElement('div');
+            div.className = 'combobox-option';
+            div.textContent = marca;
+            div.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                editarSelectMarca.value = marca;
+                document.getElementById('editar-selectMarcaValue').value = marca;
+                editarMarcaDropdown.classList.add('oculto');
+                cargarModelosEditar(marca);
+            });
+            editarMarcaDropdown.appendChild(div);
+        });
+    }
+    editarMarcaDropdown.classList.remove('oculto');
+}
+
+editarSelectMarca.addEventListener('input', () => {
+    document.getElementById('editar-selectMarcaValue').value = '';
+    const termino = editarSelectMarca.value.toLowerCase().trim();
+
+    const exacta = editarMarcasCache.find(m => m.toLowerCase() === termino);
+    if (exacta) {
+        editarSelectMarca.value = exacta;
+        document.getElementById('editar-selectMarcaValue').value = exacta;
+        editarMarcaDropdown.classList.add('oculto');
+        cargarModelosEditar(exacta);
+        return;
+    }
+
+    if (!termino) {
+        editarMarcaDropdown.classList.add('oculto');
+        return;
+    }
+    mostrarDropdownMarcasEditar(editarMarcasCache.filter(m => m.toLowerCase().includes(termino)));
+});
+
+editarSelectMarca.addEventListener('focus', () => {
+    if (editarMarcasCache.length > 0) mostrarDropdownMarcasEditar(editarMarcasCache);
+});
+
+editarSelectMarca.addEventListener('blur', () => {
+    setTimeout(() => editarMarcaDropdown.classList.add('oculto'), 150);
+});
+
+let editarModelosCache = [];
+const editarModeloDropdown = document.getElementById('editar-IdBaseDropdown');
+
+function cargarModelosEditar(marca, idBaseSeleccionado) {
+    editarSelectModelo.value = '';
+    document.getElementById('editar-IdBaseValue').value = '';
+    editarModeloDropdown.classList.add('oculto');
+    editarSelectModelo.disabled = true;
+    editarModelosCache = [];
+
+    if (!marca) return;
+
+    const tipo = editarRegistroActual ? (editarRegistroActual.TipoDispositivo || 'celular') : 'celular';
+
+    fetch(`/obtener-modelos?marca=${encodeURIComponent(marca)}&tipo=${tipo}`)
+        .then(res => res.json())
+        .then(modelos => {
+            editarSelectModelo.disabled = false;
+            editarModelosCache = modelos;
+
+            if (idBaseSeleccionado) {
+                const modeloSel = modelos.find(m => String(m.IdBase) === String(idBaseSeleccionado));
+                if (modeloSel) {
+                    editarSelectModelo.value = modeloSel.Modelo;
+                    document.getElementById('editar-IdBaseValue').value = modeloSel.IdBase;
+                }
+            }
+        })
+        .catch(err => console.error('Error al cargar modelos para edición:', err));
+}
+
+function mostrarDropdownModelosEditar(filtrados) {
+    editarModeloDropdown.innerHTML = '';
+    if (filtrados.length === 0) {
+        const div = document.createElement('div');
+        div.className = 'combobox-option no-results';
+        div.textContent = 'No se encontraron modelos';
+        editarModeloDropdown.appendChild(div);
+    } else {
+        filtrados.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'combobox-option';
+            div.textContent = item.Modelo;
+            div.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                editarSelectModelo.value = item.Modelo;
+                document.getElementById('editar-IdBaseValue').value = item.IdBase;
+                editarModeloDropdown.classList.add('oculto');
+            });
+            editarModeloDropdown.appendChild(div);
+        });
+    }
+    editarModeloDropdown.classList.remove('oculto');
+}
+
+editarSelectModelo.addEventListener('input', () => {
+    document.getElementById('editar-IdBaseValue').value = '';
+    const termino = editarSelectModelo.value.toLowerCase().trim();
+
+    const exacto = editarModelosCache.find(m => m.Modelo.toLowerCase() === termino);
+    if (exacto) {
+        editarSelectModelo.value = exacto.Modelo;
+        document.getElementById('editar-IdBaseValue').value = exacto.IdBase;
+        editarModeloDropdown.classList.add('oculto');
+        return;
+    }
+
+    if (!termino) {
+        editarModeloDropdown.classList.add('oculto');
+        return;
+    }
+    mostrarDropdownModelosEditar(editarModelosCache.filter(m => m.Modelo.toLowerCase().includes(termino)));
+});
+
+editarSelectModelo.addEventListener('focus', () => {
+    if (editarModelosCache.length > 0 && !editarSelectModelo.disabled) mostrarDropdownModelosEditar(editarModelosCache);
+});
+
+editarSelectModelo.addEventListener('blur', () => {
+    setTimeout(() => editarModeloDropdown.classList.add('oculto'), 150);
+});
+
+
+// --- Abrir modal de edición ---
+function abrirEditar(index) {
+    const reg = registrosCache[index];
+    if (!reg) return;
+
+    editarRegistroActual = reg;
+
+    document.getElementById('editar-order-id').textContent = `#${String(reg.IdServicio).padStart(5, '0')}`;
+    document.getElementById('editar-fecha').textContent = reg.FECHA ? new Date(reg.FECHA).toLocaleString() : '--';
+    document.getElementById('editar-idClientes').value = reg.idClientes || '';
+    document.getElementById('editar-Clientenombre').value = reg.Clientenombre || '';
+    document.getElementById('editar-Correo').value = reg.Correo || '';
+    document.getElementById('editar-NumeroTelefono').value = reg.NumeroTelefono || '';
+
+    if (reg.FECHA) {
+        const fecha = new Date(reg.FECHA);
+        fecha.setMinutes(fecha.getMinutes() - fecha.getTimezoneOffset());
+        document.getElementById('editar-FECHA').value = fecha.toISOString().slice(0, 16);
+    }
+
+    // Marca y modelo
+    editarSelectMarca.value = reg.Marca || '';
+    document.getElementById('editar-selectMarcaValue').value = reg.Marca || '';
+
+    // Cargar marcas para el tipo de dispositivo del registro
+    const tipoReg = reg.TipoDispositivo || 'celular';
+    fetch(`/obtener-marcas?tipo=${tipoReg}`)
+        .then(res => res.json())
+        .then(marcas => {
+            editarMarcasCache = marcas.map(item => item.Marca);
+        })
+        .catch(err => console.error('Error al cargar marcas para edición:', err));
+
+    cargarModelosEditar(reg.Marca, reg.IdBase);
+
+    document.getElementById('editar-Diagnostico').value = reg.Diagnostico || '';
+    document.getElementById('editar-Reparacion').value = reg.Reparacion || '';
+    document.getElementById('editar-Precio').value = reg.Precio || '';
+    document.getElementById('editar-EstadoGeneral').value = reg.EstadoGeneral || '';
+
+    modalEditarOverlay.classList.remove('oculto');
+    document.body.style.overflow = 'hidden';
+}
+
+function cerrarEditar() {
+    modalEditarOverlay.classList.add('oculto');
+    document.body.style.overflow = '';
+    editarRegistroActual = null;
+    editarMarcaDropdown.classList.add('oculto');
+    editarModeloDropdown.classList.add('oculto');
+}
+
+
+btnCerrarEditar.addEventListener('click', cerrarEditar);
+
+modalEditarOverlay.addEventListener('click', (e) => {
+    if (e.target === modalEditarOverlay) cerrarEditar();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modalEditarOverlay.classList.contains('oculto')) {
+        cerrarEditar();
+    }
+});
+
+// --- Guardar cambios ---
+btnGuardarEditar.addEventListener('click', () => {
+    if (!editarRegistroActual) return;
+
+    const marcaValor = editarSelectMarca.value;
+    const idBaseValor = document.getElementById('editar-IdBaseValue').value;
+
+    if (!document.getElementById('editar-idClientes').value ||
+        !document.getElementById('editar-Clientenombre').value ||
+        !marcaValor || !idBaseValor) {
+        alert('Por favor completa todos los campos obligatorios (*)');
+        return;
+    }
+
+    const datosEditados = {
+        IdServicio:     editarRegistroActual.IdServicio,
+        idClientes:     document.getElementById('editar-idClientes').value,
+        Clientenombre:  document.getElementById('editar-Clientenombre').value,
+        Correo:         document.getElementById('editar-Correo').value,
+        NumeroTelefono: document.getElementById('editar-NumeroTelefono').value,
+        FECHA:          document.getElementById('editar-FECHA').value,
+        IdBase:         idBaseValor,
+        Diagnostico:    document.getElementById('editar-Diagnostico').value,
+        Reparacion:     document.getElementById('editar-Reparacion').value,
+        Precio:         document.getElementById('editar-Precio').value,
+        contrasena:     editarRegistroActual.contrasena,
+        TipoBloqueo:    editarRegistroActual.TipoBloqueo,
+        EstadoTelefono: editarRegistroActual.EstadoTelefono,
+        EstadoGeneral:  document.getElementById('editar-EstadoGeneral').value,
+        TipoDispositivo: editarRegistroActual.TipoDispositivo || 'celular'
+    };
+
+    fetch('/editar-registro', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datosEditados)
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje);
+        if (data.mensaje.includes('éxito')) {
+            cerrarEditar();
+            cargarRegistros();
+        }
+    })
+    .catch(err => {
+        console.error('Error al editar:', err);
+        alert('Hubo un error de conexión');
+    });
+});
+
+// --- Eliminar registro ---
+btnEliminarRegistro.addEventListener('click', () => {
+    if (!editarRegistroActual) return;
+
+    if (!confirm('¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.')) {
+        return;
+    }
+
+    fetch(`/eliminar-registro/${editarRegistroActual.IdServicio}`, {
+        method: 'DELETE'
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.mensaje);
+        if (data.mensaje.includes('éxito')) {
+            cerrarEditar();
+            cargarRegistros();
+        }
+    })
+    .catch(err => {
+        console.error('Error al eliminar:', err);
+        alert('Hubo un error de conexión');
+    });
 });

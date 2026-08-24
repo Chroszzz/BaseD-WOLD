@@ -243,6 +243,130 @@ app.post('/agregar-marca', (req, res) => {
         });
     });
 });
+// ===========================================================
+// EDITAR REGISTRO COMPLETO
+// ===========================================================
+app.put('/editar-registro', (req, res) => {
+    const {
+        IdServicio, idClientes, Clientenombre, Correo, NumeroTelefono, FECHA,
+        IdBase, Diagnostico, Reparacion, Precio,
+        contrasena, TipoBloqueo,
+        EstadoTelefono, EstadoGeneral,
+        TipoDispositivo
+    } = req.body;
+
+    if (!IdServicio || !idClientes || !Clientenombre || !IdBase) {
+        return res.status(400).json({ mensaje: "Faltan campos obligatorios" });
+    }
+
+    let fechaMySQL;
+    if (FECHA) {
+        fechaMySQL = FECHA.replace('T', ' ') + ':00';
+    } else {
+        fechaMySQL = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    db.beginTransaction((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al iniciar transacción" });
+        }
+
+        const sqlSTWOLD = `
+            UPDATE STWOLD SET
+                Diagnostico = ?, Reparacion = ?, Precio = ?, contrasena = ?, TipoBloqueo = ?,
+                IdBase = ?, EstadoTelefono = ?, EstadoGeneral = ?, TipoDispositivo = ?
+            WHERE IdServicio = ?
+        `;
+        db.query(sqlSTWOLD, [
+            Diagnostico, Reparacion, Precio, contrasena || null, TipoBloqueo || null,
+            IdBase, EstadoTelefono || null, EstadoGeneral || null, TipoDispositivo || 'celular',
+            IdServicio
+        ], (err) => {
+            if (err) {
+                return db.rollback(() => {
+                    console.error("Error en STWOLD:", err);
+                    res.status(500).json({ mensaje: "Error al editar servicio: " + err.message });
+                });
+            }
+
+            const sqlCliente = `
+                UPDATE Clientes SET
+                    idClientes = ?, Clientenombre = ?, NumeroTelefono = ?, FECHA = ?, Correo = ?
+                WHERE IdServicio = ?
+            `;
+            db.query(sqlCliente, [
+                String(idClientes), Clientenombre, NumeroTelefono || '', fechaMySQL, Correo || null,
+                IdServicio
+            ], (err) => {
+                if (err) {
+                    return db.rollback(() => {
+                        console.error("Error en Clientes:", err);
+                        res.status(500).json({ mensaje: "Error al editar cliente: " + err.message });
+                    });
+                }
+
+                db.commit((err) => {
+                    if (err) {
+                        return db.rollback(() => {
+                            console.error("Error al confirmar:", err);
+                            res.status(500).json({ mensaje: "Error al confirmar transacción" });
+                        });
+                    }
+                    res.json({ mensaje: "¡Registro actualizado con éxito!" });
+                });
+            });
+        });
+    });
+});
+
+// ===========================================================
+// ELIMINAR REGISTRO COMPLETO
+// ===========================================================
+app.delete('/eliminar-registro/:IdServicio', (req, res) => {
+    const IdServicio = req.params.IdServicio;
+
+    if (!IdServicio) {
+        return res.status(400).json({ mensaje: "Falta el IdServicio" });
+    }
+
+    db.beginTransaction((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al iniciar transacción" });
+        }
+
+        db.query("DELETE FROM Clientes WHERE IdServicio = ?", [IdServicio], (err) => {
+            if (err) {
+                return db.rollback(() => {
+                    console.error("Error al eliminar cliente:", err);
+                    res.status(500).json({ mensaje: "Error al eliminar cliente: " + err.message });
+                });
+            }
+
+            db.query("DELETE FROM STWOLD WHERE IdServicio = ?", [IdServicio], (err) => {
+                if (err) {
+                    return db.rollback(() => {
+                        console.error("Error al eliminar servicio:", err);
+                        res.status(500).json({ mensaje: "Error al eliminar servicio: " + err.message });
+                    });
+                }
+
+                db.commit((err) => {
+                    if (err) {
+                        return db.rollback(() => {
+                            console.error("Error al confirmar:", err);
+                            res.status(500).json({ mensaje: "Error al confirmar eliminación" });
+                        });
+                    }
+                    res.json({ mensaje: "Registro eliminado con éxito" });
+                });
+            });
+        });
+    });
+});
+
+
 
 
 app.listen(3000, () => {

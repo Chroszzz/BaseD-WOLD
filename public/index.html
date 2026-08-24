@@ -82,18 +82,24 @@
 
                                 <div class="form-group">
                                     <label for="selectMarca">Marca *</label>
-                                    <select id="selectMarca">
-                                        <option value="">Selecciona marca...</option>
-                                    </select>
+                                    <div class="combobox-container">
+                                        <input type="text" id="selectMarca" class="combobox-input" placeholder="Buscar marca..." autocomplete="off">
+                                        <input type="hidden" id="selectMarcaValue">
+                                        <div id="selectMarcaDropdown" class="combobox-dropdown oculto"></div>
+                                    </div>
                                     <span class="error-texto">Debes seleccionar una marca</span>
                                 </div>
+
                                 <div class="form-group">
                                     <label for="IdBase">Modelo *</label>
-                                    <select id="IdBase" disabled>
-                                        <option value="">Selecciona un modelo...</option>
-                                    </select>
+                                    <div class="combobox-container">
+                                        <input type="text" id="IdBase" class="combobox-input" placeholder="Buscar modelo..." autocomplete="off" disabled>
+                                        <input type="hidden" id="IdBaseValue">
+                                        <div id="IdBaseDropdown" class="combobox-dropdown oculto"></div>
+                                    </div>
                                     <span class="error-texto">Debes seleccionar un modelo</span>
                                 </div>
+
                                 <div class="form-group">
                                     <label for="Diagnostico">Diagnóstico *</label>
                                     <input type="text" id="Diagnostico" placeholder="Problema reportado">
@@ -252,20 +258,16 @@
         <p id="tk-reparacion"></p>
         <p>--------------------------------</p>
         <p><strong>Estado:</strong> <span id="tk-estado"></span></p>
-        <p>--------------------------------</p>
-        <p><strong>Bloqueo:</strong> <span id="tk-bloqueo-tipo"></span></p>
-        <div id="tk-bloqueo-contenido"></div>
-    </div>
-    <div class="ticket-footer">
-        <h4>TOTAL: $<span id="tk-precio"></span></h4>
-        <p>--------------------------------</p>
+
         <p style="text-align: center; font-size: 10px;">Garantía de 30 días por reparación.</p>
         <p style="text-align: center; font-size: 10px;">¡Gracias por su confianza!</p>
     </div>
     <!-- Línea de corte -->
     <div class="ticket-corte">✂ - - - - - - - - - - - - - - - - ✂</div>
     <!-- Coletilla / Desprendible (se queda en el teléfono) -->
+
     <div class="ticket-coletilla">
+
         <p class="coletilla-titulo">WOLD COMUNICACIONES</p>
         <p class="coletilla-orden">Orden: <span id="tk-coletilla-orden">N/A</span></p>
         <p><strong>Cliente:</strong> <span id="tk-coletilla-cliente"></span></p>
@@ -273,8 +275,95 @@
         <p><strong>Servicio:</strong> <span id="tk-coletilla-servicio"></span></p>
         <p class="coletilla-total">TOTAL: $<span id="tk-coletilla-precio"></span></p>
         <p class="coletilla-tel">Tel: <span id="tk-coletilla-tel"></span></p>
+        <p>--------------------------------</p>
+         <p><strong>Bloqueo:</strong> <span id="tk-bloqueo-tipo"></span></p>
+        <div id="tk-bloqueo-contenido"></div>
+    </div>
+    <div class="ticket-footer">
+        <h4>TOTAL: $<span id="tk-precio"></span></h4>
+        <p>--------------------------------</p>
     </div>
 </div>
+
+
+    <!-- ===== MODAL EDITAR REGISTRO ===== -->
+    <div id="modal-editar-overlay" class="modal-overlay oculto">
+        <div id="modal-editar" class="modal-ficha">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge" id="editar-order-id">#00000</span>
+                    <span class="order-date" id="editar-fecha">--</span>
+                </div>
+                <button id="btn-cerrar-editar" class="btn-cerrar-ficha" title="Cerrar (Esc)">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ficha-card">
+                    <p class="ficha-card-title">📋 Datos del Cliente</p>
+                    <div class="form-group">
+                        <label>C.C Cliente *</label>
+                        <input type="number" id="editar-idClientes">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre del Cliente *</label>
+                        <input type="text" id="editar-Clientenombre">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <input type="text" id="editar-Correo">
+                    </div>
+                    <div class="form-group">
+                        <label>Número de Teléfono</label>
+                        <input type="text" id="editar-NumeroTelefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="datetime-local" id="editar-FECHA">
+                    </div>
+                </div>
+                <div class="ficha-card">
+                    <p class="ficha-card-title">📱 Detalles del Equipo</p>
+                    <div class="form-group">
+                        <label>Marca *</label>
+                        <div class="combobox-container">
+                            <input type="text" id="editar-selectMarca" class="combobox-input" placeholder="Buscar marca..." autocomplete="off">
+                            <input type="hidden" id="editar-selectMarcaValue">
+                            <div id="editar-selectMarcaDropdown" class="combobox-dropdown oculto"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Modelo *</label>
+                        <div class="combobox-container">
+                            <input type="text" id="editar-IdBase" class="combobox-input" placeholder="Buscar modelo..." autocomplete="off" disabled>
+                            <input type="hidden" id="editar-IdBaseValue">
+                            <div id="editar-IdBaseDropdown" class="combobox-dropdown oculto"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Diagnóstico *</label>
+                        <input type="text" id="editar-Diagnostico">
+                    </div>
+                    <div class="form-group">
+                        <label>Reparación *</label>
+                        <input type="text" id="editar-Reparacion">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio *</label>
+                        <input type="number" id="editar-Precio">
+                    </div>
+                    <div class="form-group">
+                        <label>Estado general</label>
+                        <input type="text" id="editar-EstadoGeneral">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-eliminar-registro" class="btn-eliminar-registro">🗑 Eliminar</button>
+                <button id="btn-guardar-editar" class="btn-imprimir-ficha">💾 Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
 
     <!-- ===== MODAL FICHA TÉCNICA ===== -->
     <div id="modal-overlay" class="modal-overlay oculto">
