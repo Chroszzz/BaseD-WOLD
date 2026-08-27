@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wold Comunicaciones — Ventas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">Wold Comunicaciones</a>
+        <nav>
+            <a href="/app" class="btn-nav">← Soporte Técnico</a>
+            <a href="/inventario" class="btn-nav">Inventario</a>
+            <button id="btn-ventas" class="active">Ventas</button>
+        </nav>
+    </header>
+
+    <main>
+        <div class="ventas-header">
+            <h2>Módulo de Ventas</h2>
+            <div class="ventas-header-actions">
+                <div id="caja-info" class="caja-info">
+                    <span class="caja-label">Caja:</span>
+                    <span id="caja-estado" class="caja-estado cerrado">CERRADA</span>
+                    <span id="caja-monto" class="caja-monto">$0.00</span>
+                </div>
+                <button id="btn-abrir-caja" class="btn-guardar">Abrir Caja</button>
+                <button id="btn-cerrar-caja" class="btn-eliminar-registro oculto">Cerrar Caja</button>
+            </div>
+        </div>
+
+        <div class="contenido-unificado ventas-layout">
+            <!-- ===== COLUMNA IZQUIERDA: Productos ===== -->
+            <div class="form-section ventas-productos">
+                <p class="section-title">Productos</p>
+
+                <div class="filtros-ventas">
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <input type="text" id="busqueda-ventas" placeholder="Buscar producto..." autocomplete="off">
+                    </div>
+                    <div class="filtros-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Precio máx</label>
+                            <input type="number" id="filtro-precio" placeholder="0" min="0">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Stock mín</label>
+                            <input type="number" id="filtro-stock" placeholder="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="productos-grid" class="productos-grid">
+                    <!-- Tarjetas inyectadas por JS -->
+                </div>
+            </div>
+
+            <!-- ===== COLUMNA DERECHA: Carrito + Checkout ===== -->
+            <div class="form-section ventas-checkout">
+                <p class="section-title">Carrito de Compra</p>
+
+                <div id="carrito-vacio" class="carrito-vacio">
+                    <p>Selecciona un producto para agregar al carrito</p>
+                </div>
+
+                <div id="carrito-contenido" class="oculto">
+                    <div id="carrito-items" class="carrito-items">
+                        <!-- Items del carrito inyectados por JS -->
+                    </div>
+
+                    <div class="carrito-total">
+                        <span>Total:</span>
+                        <span id="carrito-total-monto">$0.00</span>
+                    </div>
+
+                    <div class="carrito-form">
+                        <div class="form-group">
+                            <label for="cliente-nombre">Nombre del Cliente *</label>
+                            <input type="text" id="cliente-nombre" placeholder="Cliente o empresa">
+                        </div>
+                        <div class="form-group">
+                            <label for="cliente-documento">Documento / NIT</label>
+                            <input type="text" id="cliente-documento" placeholder="C.C o NIT">
+                        </div>
+                        <div class="form-group">
+                            <label for="garantia-dias">Garantía (días)</label>
+                            <input type="number" id="garantia-dias" value="30" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="notas-venta">Notas</label>
+                            <textarea id="notas-venta" rows="2" placeholder="Observaciones..."></textarea>
+                        </div>
+                    </div>
+
+                    <button id="btn-finalizar-venta" class="btn-guardar" style="width: 100%; margin-top: 10px;">
+                        💵 Finalizar Venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== MODAL ABRIR CAJA ===== -->
+    <div id="modal-abrir-caja-overlay" class="modal-overlay oculto">
+        <div id="modal-abrir-caja" class="modal-ficha" style="max-width: 400px;">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge">Abrir Caja</span>
+                </div>
+                <button id="btn-cerrar-modal-caja" class="btn-cerrar-ficha">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ficha-card">
+                    <div class="form-group">
+                        <label>Monto Inicial en Caja *</label>
+                        <input type="number" id="monto-inicial" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-confirmar-apertura" class="btn-guardar">Abrir Caja</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL CONFIRMAR CIERRE ===== -->
+    <div id="modal-cerrar-caja-overlay" class="modal-overlay oculto">
+        <div id="modal-cerrar-caja" class="modal-ficha" style="max-width: 450px;">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge">Cierre de Caja</span>
+                </div>
+                <button id="btn-cerrar-modal-cierre" class="btn-cerrar-ficha">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ficha-card">
+                    <div id="resumen-cierre">
+                        <!-- Inyectado por JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-confirmar-cierre" class="btn-eliminar-registro">Cerrar y Registrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL TICKET VENTA ===== -->
+    <div id="modal-ticket-overlay" class="modal-overlay oculto">
+        <div id="modal-ticket" class="modal-ficha" style="max-width: 380px;">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge">Ticket de Venta</span>
+                </div>
+                <button id="btn-cerrar-ticket" class="btn-cerrar-ficha">✕</button>
+            </div>
+            <div class="modal-body" id="ticket-contenido">
+                <!-- Inyectado por JS -->
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button id="btn-imprimir-ticket" class="btn-guardar">🖨️ Imprimir Ticket</button>
+                <button id="btn-nueva-venta" class="btn-nav">Nueva Venta</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="ventas.js"></script>
+</body>
+</html>

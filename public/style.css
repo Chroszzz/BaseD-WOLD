@@ -1607,3 +1607,481 @@
             font-size: 14px;
         }
     }
+/* ===========================================================
+   MÓDULO DE INVENTARIO
+   =========================================================== */
+
+/* ===== NAV LINK (volver a Soporte Técnico) ===== */
+.btn-nav {
+    text-decoration: none;
+    color: var(--white);
+    padding: 8px 18px;
+    margin-left: 10px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.btn-nav:hover {
+    background-color: var(--neon-green);
+    border-color: var(--neon-green);
+    color: var(--bg-dark);
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--neon-glow);
+}
+
+/* ===== FORM ACTIONS ===== */
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.form-actions .btn-guardar {
+    flex: 1;
+    margin-top: 0;
+}
+
+.form-actions .btn-limpiar {
+    flex: 0 0 auto;
+}
+
+/* ===== STOCK ALERTS ===== */
+.alerta-stock {
+    background-color: rgba(255, 77, 77, 0.06) !important;
+}
+
+.alerta-stock:hover td {
+    background-color: rgba(255, 77, 77, 0.12) !important;
+}
+
+.stock-bajo {
+    color: var(--error);
+    font-weight: 700;
+}
+
+.stock-badge {
+    display: inline-block;
+    background: var(--error);
+    color: var(--white);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* ===== ACCIONES CELL (botones editar/eliminar en tabla) ===== */
+.acciones-cell {
+    white-space: nowrap;
+}
+
+.acciones-cell button {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 9px;
+    cursor: pointer;
+    margin-right: 5px;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.acciones-cell .btn-editar-producto:hover {
+    border-color: var(--neon-green);
+    background: rgba(57, 255, 20, 0.1);
+    box-shadow: 0 0 8px var(--neon-glow);
+}
+
+.acciones-cell .btn-eliminar-producto-tabla:hover {
+    border-color: var(--error);
+    background: var(--error-bg);
+}
+
+/* ===== MODAL EDITAR PRODUCTO ===== */
+.btn-eliminar-registro {
+    background: transparent;
+    color: var(--error);
+    border: 1px solid var(--error);
+    padding: 10px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.2s ease;
+    margin-right: auto;
+}
+
+.btn-eliminar-registro:hover {
+    background: var(--error);
+    color: var(--white);
+    box-shadow: 0 0 12px rgba(255, 77, 77, 0.3);
+}
+
+/* ===== FILE INPUT ===== */
+input[type="file"] {
+    padding: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+input[type="file"]::file-selector-button {
+    background: var(--neon-green);
+    color: var(--bg-dark);
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: all 0.2s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: var(--neon-green-dim);
+    box-shadow: 0 0 8px var(--neon-glow);
+}
+
+/* ===== RESPONSIVE INVENTARIO ===== */
+@media (max-width: 900px) {
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn-limpiar {
+        flex: 1;
+    }
+}
+
+/* ===========================================================
+   MÓDULO DE VENTAS
+   =========================================================== */
+
+.ventas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ventas-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.caja-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+}
+
+.caja-label {
+    color: var(--text-muted);
+}
+
+.caja-estado {
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.caja-estado.cerrado {
+    background: var(--error);
+    color: var(--white);
+}
+
+.caja-estado.abierto {
+    background: var(--neon-green);
+    color: var(--bg-dark);
+}
+
+.caja-monto {
+    font-weight: 700;
+    color: var(--neon-green);
+}
+
+.ventas-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.ventas-productos {
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.filtros-ventas {
+    margin-bottom: 14px;
+}
+
+.filtros-row {
+    display: flex;
+    gap: 10px;
+}
+
+.productos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.producto-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--bg-card);
+}
+
+.producto-card:hover {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 12px var(--neon-glow);
+    transform: translateY(-2px);
+}
+
+.producto-card-img {
+    width: 100%;
+    height: 120px;
+    background: var(--bg-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.producto-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.producto-card-info {
+    padding: 8px 10px;
+}
+
+.producto-card-nombre {
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.producto-card-precio {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--neon-green);
+    margin: 0 0 2px;
+}
+
+.producto-card-stock {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* ===== CARRITO ===== */
+.ventas-checkout {
+    position: sticky;
+    top: 20px;
+}
+
+.carrito-vacio {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 20px;
+    font-size: 13px;
+}
+
+.carrito-items {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.carrito-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.carrito-item-info {
+    min-width: 0;
+}
+
+.carrito-item-nombre {
+    font-size: 12px;
+    font-weight: 700;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.carrito-item-precio {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.carrito-item-controles {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-cantidad {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--white);
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.btn-cantidad:hover {
+    border-color: var(--neon-green);
+    background: rgba(57, 255, 20, 0.1);
+}
+
+.btn-quitar:hover {
+    border-color: var(--error);
+    background: var(--error-bg);
+}
+
+.carrito-item-cantidad {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: center;
+}
+
+.carrito-item-subtotal {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--neon-green);
+    text-align: right;
+}
+
+.carrito-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 2px solid var(--neon-green);
+    margin-top: 8px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.carrito-total span:last-child {
+    color: var(--neon-green);
+}
+
+.carrito-form {
+    margin-top: 10px;
+}
+
+.carrito-form .form-group {
+    margin-bottom: 10px;
+}
+
+.carrito-form textarea {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--white);
+    padding: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    resize: vertical;
+}
+
+/* ===== MODAL CAJA ===== */
+.cierre-resumen {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+}
+
+.cierre-fila {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.cierre-ganancia {
+    color: var(--neon-green);
+    font-weight: 700;
+}
+
+.cierre-total {
+    font-size: 16px;
+    font-weight: 700;
+    padding-top: 10px;
+}
+
+.cierre-total span:last-child {
+    color: var(--neon-green);
+}
+
+/* ===== RESPONSIVE VENTAS ===== */
+@media (max-width: 900px) {
+    .ventas-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ventas-checkout {
+        position: static;
+    }
+
+    .ventas-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+.logo {
+    text-decoration: none;
+    color: var(--white);
+    cursor: pointer;
+}
+
+.logo:hover {
+    color: var(--neon-green);
+}

@@ -14,6 +14,14 @@ app.get('/app', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+app.get('/inventario', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'inventario.html'));
+});
+app.get('/ventas', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'ventas.html'));
+});
+
+
 // ===== Archivos estáticos (CSS, JS, imágenes) =====
 app.use(express.static('public', { index: false }));
 
@@ -363,6 +371,436 @@ app.delete('/eliminar-registro/:IdServicio', (req, res) => {
                 });
             });
         });
+    });
+});
+
+
+// ===========================================================
+// ============ MÓDULO DE INVENTARIO (CRUD) ==================
+// ===========================================================
+
+// ===== OBTENER CATEGORÍAS =====
+app.get('/api/categorias', (req, res) => {
+    const sql = "SELECT IdCategoria, NombreCategoria FROM Categorias ORDER BY NombreCategoria ASC";
+    db.query(sql, (err, resultados) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al obtener categorías" });
+        }
+        res.json(resultados);
+    });
+});
+
+// ===== CREAR NUEVA CATEGORÍA =====
+app.post('/api/categorias', (req, res) => {
+    const { NombreCategoria } = req.body;
+    if (!NombreCategoria) {
+        return res.status(400).json({ mensaje: "Falta el nombre de la categoría" });
+    }
+    const sqlCheck = "SELECT IdCategoria FROM Categorias WHERE NombreCategoria = ?";
+    db.query(sqlCheck, [NombreCategoria], (err, existe) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al verificar categoría" });
+        }
+        if (existe.length > 0) {
+            return res.json({ mensaje: "Esa categoría ya existe" });
+        }
+        const sqlInsert = "INSERT INTO Categorias (NombreCategoria) VALUES (?)";
+        db.query(sqlInsert, [NombreCategoria], (err, resultado) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ mensaje: "Error al crear categoría" });
+            }
+            res.json({ mensaje: "¡Categoría creada con éxito!", IdCategoria: resultado.insertId });
+        });
+    });
+});
+
+
+// ===== ELIMINAR CATEGORÍA =====
+app.delete('/api/categorias/:id', (req, res) => {
+    const id = req.params.id;
+
+    db.query("UPDATE Inventario SET IdCategoria = NULL WHERE IdCategoria = ?", [id], (err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al desvincular productos" });
+        }
+
+        db.query("DELETE FROM Categorias WHERE IdCategoria = ?", [id], (err, resultado) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ mensaje: "Error al eliminar categoría" });
+            }
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({ mensaje: "Categoría no encontrada" });
+            }
+            res.json({ mensaje: "Categoría eliminada con éxito" });
+        });
+    });
+});
+
+
+// ===== OBTENER TODO EL INVENTARIO (con JOIN a Categorias) =====
+app.get('/api/inventario', (req, res) => {
+    const sql = `
+        SELECT
+            i.IdProducto, i.IdCategoria, c.NombreCategoria,
+            i.CodigoBarras, i.NombreProducto, i.RutaImagen,
+            i.StockDisponible, i.StockMinimo,
+            i.PrecioCompra, i.PrecioVenta
+        FROM Inventario i
+        LEFT JOIN Categorias c ON i.IdCategoria = c.IdCategoria
+        ORDER BY i.NombreProducto ASC
+    `;
+    db.query(sql, (err, resultados) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al obtener inventario" });
+        }
+        res.json(resultados);
+    });
+});
+
+// ===== OBTENER UN PRODUCTO POR ID =====
+app.get('/api/inventario/:id', (req, res) => {
+    const sql = `
+        SELECT
+            i.IdProducto, i.IdCategoria, c.NombreCategoria,
+            i.CodigoBarras, i.NombreProducto, i.RutaImagen,
+            i.StockDisponible, i.StockMinimo,
+            i.PrecioCompra, i.PrecioVenta
+        FROM Inventario i
+        LEFT JOIN Categorias c ON i.IdCategoria = c.IdCategoria
+        WHERE i.IdProducto = ?
+    `;
+    db.query(sql, [req.params.id], (err, resultados) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al obtener producto" });
+        }
+        if (resultados.length === 0) {
+            return res.status(404).json({ mensaje: "Producto no encontrado" });
+        }
+        res.json(resultados[0]);
+    });
+});
+
+// ===== CREAR NUEVO PRODUCTO (con auto-barcode) =====
+app.post('/api/inventario', (req, res) => {
+    let {
+        NombreProducto, IdCategoria, CodigoBarras,
+        StockDisponible, StockMinimo,
+        PrecioCompra, PrecioVenta,
+        RutaImagen
+    } = req.body;
+
+    if (!NombreProducto || !PrecioCompra || !PrecioVenta) {
+        return res.status(400).json({ mensaje: "Faltan campos obligatorios" });
+    }
+
+    if (!CodigoBarras) {
+        CodigoBarras = String(Date.now()).slice(-12);
+    }
+
+    const sqlCheck = "SELECT IdProducto FROM Inventario WHERE CodigoBarras = ?";
+    db.query(sqlCheck, [CodigoBarras], (err, existe) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al verificar código de barras" });
+        }
+        if (existe.length > 0) {
+            if (!req.body.CodigoBarras) {
+                CodigoBarras = String(Date.now() + Math.floor(Math.random() * 9999)).slice(-12);
+            } else {
+                return res.status(409).json({ mensaje: "Ya existe un producto con ese código de barras" });
+            }
+        }
+        insertarProducto();
+    });
+
+    function insertarProducto() {
+        const sql = `
+            INSERT INTO Inventario (IdCategoria, CodigoBarras, NombreProducto, RutaImagen, StockDisponible, StockMinimo, PrecioCompra, PrecioVenta)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `;
+        db.query(sql, [
+            IdCategoria || null, CodigoBarras, NombreProducto,
+            RutaImagen || 'default.jpg', StockDisponible || 0, StockMinimo || 2,
+            PrecioCompra, PrecioVenta
+        ], (err, resultado) => {
+            if (err) {
+                console.error("Error al crear producto:", err);
+                return res.status(500).json({ mensaje: "Error al crear producto: " + err.message });
+            }
+            res.json({ mensaje: "¡Producto creado con éxito!", IdProducto: resultado.insertId, CodigoBarras: CodigoBarras });
+        });
+    }
+});
+
+// ===== ACTUALIZAR PRODUCTO =====
+app.put('/api/inventario/:id', (req, res) => {
+    const id = req.params.id;
+    const {
+        NombreProducto, IdCategoria, CodigoBarras,
+        StockDisponible, StockMinimo,
+        PrecioCompra, PrecioVenta
+    } = req.body;
+
+    if (!NombreProducto || !PrecioCompra || !PrecioVenta) {
+        return res.status(400).json({ mensaje: "Faltan campos obligatorios" });
+    }
+
+    if (CodigoBarras) {
+        const sqlCheck = "SELECT IdProducto FROM Inventario WHERE CodigoBarras = ? AND IdProducto != ?";
+        db.query(sqlCheck, [CodigoBarras, id], (err, existe) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ mensaje: "Error al verificar código de barras" });
+            }
+            if (existe.length > 0) {
+                return res.status(409).json({ mensaje: "Ya existe otro producto con ese código de barras" });
+            }
+            actualizarProducto();
+        });
+    } else {
+        actualizarProducto();
+    }
+
+    function actualizarProducto() {
+        const sql = `
+            UPDATE Inventario SET
+                IdCategoria = ?, CodigoBarras = ?, NombreProducto = ?,
+                StockDisponible = ?, StockMinimo = ?,
+                PrecioCompra = ?, PrecioVenta = ?
+            WHERE IdProducto = ?
+        `;
+        db.query(sql, [
+            IdCategoria || null, CodigoBarras || null, NombreProducto,
+            StockDisponible || 0, StockMinimo || 2,
+            PrecioCompra, PrecioVenta, id
+        ], (err, resultado) => {
+            if (err) {
+                console.error("Error al actualizar producto:", err);
+                return res.status(500).json({ mensaje: "Error al actualizar producto: " + err.message });
+            }
+            if (resultado.affectedRows === 0) {
+                return res.status(404).json({ mensaje: "Producto no encontrado" });
+            }
+            res.json({ mensaje: "¡Producto actualizado con éxito!" });
+        });
+    }
+});
+
+// ===== ELIMINAR PRODUCTO =====
+app.delete('/api/inventario/:id', (req, res) => {
+    const id = req.params.id;
+
+    const sqlCheck = "SELECT IdReserva FROM Repuestos_Usados WHERE IdProducto = ?";
+    db.query(sqlCheck, [id], (err, usado) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al verificar uso del producto" });
+        }
+        if (usado.length > 0) {
+            return res.status(409).json({ mensaje: "No se puede eliminar: el producto tiene repuestos registrados en reparaciones" });
+        }
+
+        db.query("DELETE FROM Repuestos_Compatibles WHERE IdProducto = ?", [id], (err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({ mensaje: "Error al eliminar compatibilidades" });
+            }
+            db.query("DELETE FROM Inventario WHERE IdProducto = ?", [id], (err, resultado) => {
+                if (err) {
+                    console.error(err);
+                    return res.status(500).json({ mensaje: "Error al eliminar producto: " + err.message });
+                }
+                if (resultado.affectedRows === 0) {
+                    return res.status(404).json({ mensaje: "Producto no encontrado" });
+                }
+                res.json({ mensaje: "Producto eliminado con éxito" });
+            });
+        });
+    });
+});
+
+// ===== OBTENER MODELOS COMPATIBLES CON UN PRODUCTO =====
+app.get('/api/inventario/:id/compatible', (req, res) => {
+    const sql = `
+        SELECT b.IdBase, b.Marca, b.Modelo
+        FROM Repuestos_Compatibles r
+        JOIN BaseMarcas b ON r.IdBase = b.IdBase
+        WHERE r.IdProducto = ?
+        ORDER BY b.Marca, b.Modelo
+    `;
+    db.query(sql, [req.params.id], (err, resultados) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al obtener compatibilidades" });
+        }
+        res.json(resultados);
+    });
+});
+
+// ===== AGREGAR COMPATIBILIDAD =====
+app.post('/api/inventario/:id/compatible', (req, res) => {
+    const { IdBase } = req.body;
+    if (!IdBase) {
+        return res.status(400).json({ mensaje: "Falta el IdBase del modelo" });
+    }
+    const sql = "INSERT IGNORE INTO Repuestos_Compatibles (IdProducto, IdBase) VALUES (?, ?)";
+    db.query(sql, [req.params.id, IdBase], (err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al agregar compatibilidad" });
+        }
+        res.json({ mensaje: "Compatibilidad agregada con éxito" });
+    });
+});
+
+// ===== ELIMINAR COMPATIBILIDAD =====
+app.delete('/api/inventario/:id/compatible/:idBase', (req, res) => {
+    const sql = "DELETE FROM Repuestos_Compatibles WHERE IdProducto = ? AND IdBase = ?";
+    db.query(sql, [req.params.id, req.params.idBase], (err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al eliminar compatibilidad" });
+        }
+        res.json({ mensaje: "Compatibilidad eliminada con éxito" });
+    });
+});
+
+// ===== REGISTRAR REPUESTO USADO EN UNA REPARACIÓN =====
+app.post('/api/used-parts', (req, res) => {
+    const { IdServicio, IdProducto, Cantidad } = req.body;
+    if (!IdServicio || !IdProducto) {
+        return res.status(400).json({ mensaje: "Faltan IdServicio o IdProducto" });
+    }
+    const cantidad = Cantidad || 1;
+
+    db.beginTransaction((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al iniciar transacción" });
+        }
+        const sqlInsert = `
+            INSERT INTO Repuestos_Usados (IdServicio, IdProducto, Cantidad, Estado)
+            VALUES (?, ?, ?, 'Reservado')
+        `;
+        db.query(sqlInsert, [IdServicio, IdProducto, cantidad], (err, result) => {
+            if (err) {
+                return db.rollback(() => {
+                    console.error("Error en Repuestos_Usados:", err);
+                    res.status(500).json({ mensaje: "Error al registrar repuesto: " + err.message });
+                });
+            }
+            const sqlUpdate = "UPDATE Inventario SET StockDisponible = StockDisponible - ? WHERE IdProducto = ?";
+            db.query(sqlUpdate, [cantidad, IdProducto], (err) => {
+                if (err) {
+                    return db.rollback(() => {
+                        console.error("Error al descontar stock:", err);
+                        res.status(500).json({ mensaje: "Error al descontar stock: " + err.message });
+                    });
+                }
+                db.commit((err) => {
+                    if (err) {
+                        return db.rollback(() => {
+                            res.status(500).json({ mensaje: "Error al confirmar transacción" });
+                        });
+                    }
+                    res.json({ mensaje: "Repuesto registrado con éxito", IdReserva: result.insertId });
+                });
+            });
+        });
+    });
+});
+
+// ===== OBTENER REPUESTOS DE UNA REPARACIÓN =====
+app.get('/api/used-parts/:serviceId', (req, res) => {
+    const sql = `
+        SELECT
+            r.IdReserva, r.IdProducto, i.NombreProducto,
+            r.Cantidad, r.Estado, i.PrecioVenta
+        FROM Repuestos_Usados r
+        JOIN Inventario i ON r.IdProducto = i.IdProducto
+        WHERE r.IdServicio = ?
+        ORDER BY r.IdReserva DESC
+    `;
+    db.query(sql, [req.params.serviceId], (err, resultados) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al obtener repuestos" });
+        }
+        res.json(resultados);
+    });
+});
+
+// ===== CAMBIAR ESTADO DE UN REPUESTO =====
+app.put('/api/used-parts/:reservationId/status', (req, res) => {
+    const { Estado } = req.body;
+    if (!Estado || !['Reservado', 'Instalado', 'Cancelado'].includes(Estado)) {
+        return res.status(400).json({ mensaje: "Estado inválido. Use: Reservado, Instalado o Cancelado" });
+    }
+
+    db.beginTransaction((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).json({ mensaje: "Error al iniciar transacción" });
+        }
+
+        if (Estado === 'Cancelado') {
+            const sqlGet = "SELECT IdProducto, Cantidad, Estado FROM Repuestos_Usados WHERE IdReserva = ?";
+            db.query(sqlGet, [req.params.reservationId], (err, rows) => {
+                if (err || rows.length === 0) {
+                    return db.rollback(() => {
+                        res.status(500).json({ mensaje: "Error al obtener repuesto" });
+                    });
+                }
+                const repuesto = rows[0];
+                if (repuesto.Estado !== 'Cancelado') {
+                    const sqlRestore = "UPDATE Inventario SET StockDisponible = StockDisponible + ? WHERE IdProducto = ?";
+                    db.query(sqlRestore, [repuesto.Cantidad, repuesto.IdProducto], (err) => {
+                        if (err) {
+                            return db.rollback(() => {
+                                res.status(500).json({ mensaje: "Error al restaurar stock" });
+                            });
+                        }
+                        actualizarEstado();
+                    });
+                } else {
+                    actualizarEstado();
+                }
+            });
+        } else {
+            actualizarEstado();
+        }
+
+        function actualizarEstado() {
+            const sql = "UPDATE Repuestos_Usados SET Estado = ? WHERE IdReserva = ?";
+            db.query(sql, [Estado, req.params.reservationId], (err, resultado) => {
+                if (err) {
+                    return db.rollback(() => {
+                        console.error(err);
+                        res.status(500).json({ mensaje: "Error al actualizar estado" });
+                    });
+                }
+                if (resultado.affectedRows === 0) {
+                    return db.rollback(() => {
+                        res.status(404).json({ mensaje: "Reserva no encontrada" });
+                    });
+                }
+                db.commit((err) => {
+                    if (err) {
+                        return db.rollback(() => {
+                            res.status(500).json({ mensaje: "Error al confirmar" });
+                        });
+                    }
+                    res.json({ mensaje: "Estado actualizado con éxito" });
+                });
+            });
+        }
     });
 });
 

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wold Comunicaciones — Inventario</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+       <a href="/" class="logo">Wold Comunicaciones</a>
+        <nav>
+            <a href="/app" class="btn-nav">← Soporte Técnico</a>
+            <button id="btn-inventario" class="active">Inventario</button>
+            <button id="btn-abrir-modal-categorias" class="btn-nav">Categorías</button>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Gestión de Inventario</h2>
+
+        <div class="contenido-unificado">
+            <!-- ===== TABLA DE INVENTARIO (única, ancho completo) ===== -->
+            <div class="form-section">
+                <div class="section-header-row">
+                    <p class="section-title">Listado de Productos</p>
+                    <button id="btn-abrir-modal-producto" class="btn-guardar">+ Nuevo Producto</button>
+                </div>
+
+                <div class="search-bar" style="margin-bottom: 14px;">
+                    <input type="text" id="input-busqueda-inventario" placeholder="Buscar producto por nombre o código..." autocomplete="off">
+                </div>
+
+                <div id="contenedor-tabla">
+                    <table id="tabla-inventario">
+                        <thead>
+                            <tr>
+                                <th>ID / Código</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Stock</th>
+                                <th>Precio Venta</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla-inventario">
+                            <!-- Filas inyectadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== MODAL REGISTRAR/EDITAR PRODUCTO ===== -->
+    <div id="modal-producto-overlay" class="modal-overlay oculto">
+        <div id="modal-producto" class="modal-ficha">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge" id="modal-producto-titulo">Nuevo Producto</span>
+                </div>
+                <button id="btn-cerrar-modal-producto" class="btn-cerrar-ficha" title="Cerrar (Esc)">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ficha-card">
+                    <p class="ficha-card-title">📋 Datos del Producto</p>
+                    <form id="form-producto">
+                        <div class="formularios-grid">
+                            <div class="form-group">
+                                <label for="NombreProducto">Nombre del Producto *</label>
+                                <input type="text" id="NombreProducto" placeholder="Ej: Pantalla iPhone 11">
+                                <span class="error-texto">El nombre es obligatorio</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="IdCategoria">Categoría *</label>
+                                <select id="IdCategoria">
+                                    <option value="">Selecciona categoría...</option>
+                                </select>
+                                <span class="error-texto">Debes seleccionar una categoría</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="CodigoBarras">Código de Barras (auto si vacío)</label>
+                                <input type="text" id="CodigoBarras" placeholder="Dejar vacío para auto-generar">
+                            </div>
+                            <div class="form-group">
+                                <label for="StockDisponible">Stock Inicial</label>
+                                <input type="number" id="StockDisponible" value="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="StockMinimo">Stock Mínimo</label>
+                                <input type="number" id="StockMinimo" value="2" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="PrecioCompra">Precio de Compra *</label>
+                                <input type="number" id="PrecioCompra" placeholder="0.00" step="0.01" min="0">
+                                <span class="error-texto">El precio de compra es obligatorio</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="PrecioVenta">Precio de Venta *</label>
+                                <input type="number" id="PrecioVenta" placeholder="0.00" step="0.01" min="0">
+                                <span class="error-texto">El precio de venta es obligatorio</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="RutaImagen">Imagen del Producto</label>
+                                <input type="file" id="RutaImagen" accept="image/*">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-eliminar-producto" class="btn-eliminar-registro oculto">🗑 Eliminar</button>
+                <button id="btn-guardar-producto" class="btn-imprimir-ficha">Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL GESTIÓN DE CATEGORÍAS ===== -->
+    <div id="modal-categorias-overlay" class="modal-overlay oculto">
+        <div id="modal-categorias" class="modal-ficha">
+            <div class="modal-header">
+                <div class="modal-order-info">
+                    <span class="order-badge">Gestión de Categorías</span>
+                </div>
+                <button id="btn-cerrar-modal-categorias" class="btn-cerrar-ficha" title="Cerrar (Esc)">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="ficha-card">
+                    <p class="ficha-card-title">📋 Categorías Registradas</p>
+                    <div class="form-group" style="display: flex; gap: 8px; align-items: flex-end; margin-bottom: 16px;">
+                        <div style="flex: 1;">
+                            <label for="nueva-categoria">Nueva Categoría</label>
+                            <input type="text" id="nueva-categoria" placeholder="Ej: Pantallas">
+                        </div>
+                        <button id="btn-agregar-categoria" class="btn-guardar" style="margin-top: 0;">+ Agregar</button>
+                    </div>
+                    <div id="lista-categorias" style="max-height: 300px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="inventario.js"></script>
+</body>
+</html>
